@@ -28,9 +28,21 @@ mongoose.connect("mongodb://127.0.0.1:27017/practiceDB")
     });
 
     app.get("/students",async(req,res)=>{
-      const students= await StudentModel.find();
-      res.json(students);
-    })
+    try
+    {
+          const students= await StudentModel.find();
+          return res.status(200).json(students);
+    }
+    
+    catch(err)
+    {
+        return res.status(500).json({ message: "Internal Server Error" });  
+
+    }
+})
+
+
+
 app.post("/addstudents", async (req, res) => {
     try {
         const student = req.body;
@@ -38,34 +50,75 @@ app.post("/addstudents", async (req, res) => {
         res.status(201).json(result);
     }
     catch (err) {
-        res.status(400).json({message: err.message});
+       
+       if(err.name=="ValidationError")
+       {
+      return   res.status(400).json({message: err.message});
+  
+       }
+           console.log(err.message);
+        return res.status(500).json({ message: "Internal Server Error" });
+
     }
 });
 
 app.patch("/updateStudent/:id",async(req,res)=>{
     const id= req.params.id;
     const newData= req.body;
-
-    const response= await StudentModel.updateOne({_id:id},{$set:newData})
-
+try{
+    
+    const response= await StudentModel.updateOne({_id:id},{$set:newData},  {runValidators: true})
+    
     if(response.matchedCount===0)
     {
        return  res.status(404).json({
         messege:"Student not found"
        })
     }
-
     res.status(200).json(response);
+
+}
+catch(err)
+{
+    if(err.name=="ValidationError"||err.name=="CastError")
+    {
+        return res.status(400).json({message: err.message});
+    }
+    console.log(err.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+
+}
+
+   
 })
 
 app.delete("/deleteStudent/:id",async(req,res)=>{
 
     const id=req.params.id;
 
-    const response=  await StudentModel.deleteOne({_id:id});
-    return res.status(200).json(response);
+    try
+    {
+        const response=  await StudentModel.deleteOne({_id:id});
 
-})
+        if(response.deletedCount===0)
+        {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+        return res.status(200).json(response);
+    }
+    catch (err) {
+
+
+        if(err.name==="CastError")
+        {
+            return res.status(400).json({ message: err.message });  
+        }
+        console.log(err.message);
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+});
 
 
     app.listen(3000);
