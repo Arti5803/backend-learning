@@ -1,12 +1,39 @@
 const pool = require("../config/db");
 
+function handleDbError(err, res) {
+    // Common error-handling logic
+       
+           console.log(err.code);
+           console.log(err.message);
+            if(err.code==='23505'){   
+                res.status(409).json({error:"Student with this ID already exists"});
+            }
+            else if(err.code==='23502'){
+                res.status(400).json({error:"Missing required fields"});
+            }
+            else if(err.code==='23514')
+            {
+                res.status(400).json({error:"age can not be negative"});
+            }
+            else if(err.code==='22P02'){
+                res.status(400).json({error:"Invalid input format"});
+            }
+            else
+            {
+              
+                res.status(500).json({error: "Internal Server Error"});
+            }
+
+            
+        }
+
+
 const getStudents = async (req, res) => {
 try{
             const result=await pool.query("SELECT * FROM student");
             res.status(200).json(result.rows);
         }catch(err){
-            console.log(err.message);
-            res.status(500).json({error: "Internal Server Error"});
+            handleDbError(err, res);
         }
 
 };
@@ -19,10 +46,9 @@ const addStudent= async(req,res)=>{
             res.status(201).json({message:"Student added successfully"});
         }
         catch(err)
-        {
-             console.log(err.message);
-
-            res.status(500).json({error: "Internal Server Error"});
+        {    
+        
+     handleDbError(err, res);   
         }
 
 };
@@ -45,8 +71,7 @@ const updateStudent= async(req,res)=>{
         }
         catch(err)
         {
-            console.log(err.message);
-            res.status(500).json({error: "Internal Server Error"});
+            handleDbError(err, res);
         }
 }
 
@@ -64,8 +89,7 @@ const deleteStudent= async(req,res)=>{
     }
     catch(err)
     {
-        console.log(err.message);
-        res.status(500).json({error: "Internal Server Error"});
+        handleDbError(err, res);
     }
     
 }
