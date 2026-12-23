@@ -1,8 +1,6 @@
 const pool = require("../config/db");
-
-
-
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const registerUser = async (req, res) => {
     const { name, email, password } = req.body;
 
@@ -68,12 +66,20 @@ const loginUser = async (req, res) => {
 
     // Return response
 
-    return res.status(200).json({message:"Login successful"});
+    const payload = {
+    userId: user.rows[0].id,
+    role: user.rows[0].role
+};
+const token = jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: "1h"
+});
+
+    return res.status(200).json({message:"Login successful", token});
 }
 
 catch(err)
 {
-    console.error(err);
+    console.error(err.message);
     return res.status(500).json({message:"Internal server error"});
 }
 };
