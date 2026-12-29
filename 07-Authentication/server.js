@@ -4,6 +4,7 @@ const app = express();
 require('dotenv').config();
 
 
+
 app.use(express.json());
 
 const authRoutes = require('./routes/authRoutes');
