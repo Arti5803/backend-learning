@@ -152,12 +152,47 @@ return res.status(200).json({
 });
 }
 
+const logoutUser= async(req,res)=>{
+    const refreshToken= req.body.refreshToken;
+
+    if(!refreshToken)
+    {
+        return res.status(400).json({message:"Refresh token is required"});
+    }
+
+    let decoded;
+
+  try {
+    decoded = jwt.verify(
+        refreshToken,
+        process.env.JWT_REFRESH_SECRET);
+    } 
+    catch (err) {
+    return res.status(401).json({
+        message: "Invalid or expired refresh token"
+    });
+}
+
+    const refreshTokenHash = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+    await pool.query("DELETE FROM refresh_tokens WHERE token_hash=$1",[refreshTokenHash]);
+
+    return res.status(200).json({message:"Logged out successfully"});
+
+        
+    
+}
+
 
 
 module.exports = {
     registerUser,
     loginUser,
-    refreshAccessToken
+    refreshAccessToken,
+    logoutUser
 };  
 
- 
+   

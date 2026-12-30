@@ -1,12 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const { registerUser,loginUser,refreshAccessToken } = require("../controller/authController"); 
+const { registerUser,loginUser,refreshAccessToken,logoutUser } = require("../controller/authController"); 
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRole = require("../middleware/authorizeRole");
 
 router.post("/register",registerUser);
 router.post("/refresh",refreshAccessToken);
-
+router.post("/logout",logoutUser);
 router.post("/login",loginUser);
 
 router.get("/profile", authMiddleware, (req, res) => {
